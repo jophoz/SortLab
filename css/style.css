@@ -1,0 +1,32 @@
+:root{--bg:#0d0f1c;--panel:#171a2e;--line:#2c3152;--text:#eef0ff;--mute:#9aa0c6;--accent:#ffb547;--accent2:#8f7bff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Space Grotesk",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 340px}
+header{grid-column:1/-1}
+h1{margin:0;font-size:24px}h1 span{color:var(--accent)}
+header p{margin:2px 0 0;color:var(--mute)}
+.stage{background:#000;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:center;overflow:hidden}
+canvas{display:block;max-width:100%;max-height:68vh;width:auto;height:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.file{font:inherit;font-weight:500;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--accent2)}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:#1b1200;font-weight:700}
+button.push{margin-left:auto}
+#status{color:var(--mute);margin-top:10px;min-height:20px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:transparent}
+.tabs button[aria-selected=true]{background:var(--accent2);border-color:var(--accent2);color:#0d0f1c;font-weight:700}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+label{display:block;margin-bottom:11px;color:var(--mute)}
+label output{float:right;color:var(--text)}
+select,input[type=text],input[type=range]{display:block;width:100%;margin-top:4px;font:inherit;accent-color:var(--accent)}
+select,input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}
+label.check{display:flex;gap:8px;align-items:center;color:var(--text)}
+.file{display:block;text-align:center;margin-bottom:6px;color:var(--text)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:2px solid var(--accent)}
+.hint{font-size:12px;color:var(--mute);margin:0 0 11px}
+[hidden]{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:12px}}
