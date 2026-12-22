@@ -5,6 +5,7 @@ function labels(){
   for(const [id, u] of Object.entries(UNITS)) $(id + 'Out').textContent = fmt(id === 'slices' ? count() : $(id).value) + u;
   $('bogoHint').hidden = !($('algo').value === 'bogo' || $('rival').value === 'bogo');
   $('audioBox').hidden = $('clipBox').hidden = $('wave').value !== 'file';
+  $('clearAudio').hidden = $('wave').value !== 'file' || !fileBuffer;
 }
 function applySize(){
   const [w, h] = $('res').value.split('x').map(Number);

@@ -3,8 +3,8 @@ function loadMedia(file){
   return new Promise((ok, fail) => {
     const video = file.type.startsWith('video/'), el = document.createElement(video ? 'video' : 'img');
     el.onerror = () => fail(file.name);
-    if(video){ el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; el.onloadeddata = () => ok({ el, video }); }
-    else el.onload = () => ok({ el, video });
+    if(video){ el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; el.onloadeddata = () => ok({ el, video, name: file.name }); }
+    else el.onload = () => ok({ el, video, name: file.name });
     el.src = URL.createObjectURL(file);
   });
 }
@@ -30,9 +30,10 @@ $('media').onchange = async e => {
   media = loaded.filter(r => r.status === 'fulfilled').map(r => r.value);
   const bad = loaded.filter(r => r.status === 'rejected').map(r => r.reason);
   say(bad.length ? 'openFailed' : '', bad.join(', '));
-  if(media.some(m => m.audio)){                 // usa o som do vídeo que acabou de entrar
-    fileBuffer = null; $('wave').value = 'file'; labels(); persist();
-    if(!bad.length) say('videoAudio');
+  if(media.some(m => m.audio) && !bad.length){
+    // o áudio escolhido tem prioridade; o som do vídeo só entra sem ele
+    if(fileBuffer){ if($('wave').value === 'file') say('fileWins'); }
+    else { $('wave').value = 'file'; labels(); persist(); say('videoAudio'); }
   }
   mediaChanged(); rebuild();
   e.target.value = '';
@@ -47,6 +48,11 @@ $('audio').onchange = async e => {
   const f = e.target.files[0];
   if(!f) return;
   ensureAudio();
-  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopSliced(); say('audioLoaded', f.name); }
+  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopSliced(); labels(); say('audioLoaded', f.name); }
   catch{ say('audioFailed'); }
+  e.target.value = '';
+};
+$('clearAudio').onclick = () => {
+  fileBuffer = null; stopSliced(); labels();
+  say(media[mi]?.audio ? 'videoAudio' : '');
 };

@@ -74,6 +74,7 @@
           <option value="sine" data-i18n="wSine">Onda senoidal</option><option value="file" data-i18n="wFile">Áudio fatiado (arquivo ou vídeo)</option>
           <option value="none" data-i18n="wNone">Sem som</option></select></label>
         <label class="file" id="audioBox" hidden><span data-i18n="pickAudio">Escolher áudio</span><input type="file" id="audio" accept="audio/*"></label>
+        <button id="clearAudio" class="wide" data-i18n="clearAudio" hidden>Remover áudio</button>
         <label id="clipBox" hidden><span data-i18n="clip">Trecho usado no som picotado</span> <output id="clipOut"></output><input type="range" id="clip" min="1" max="30" value="5"></label>
         <label><span data-i18n="volume">Volume</span> <output id="volumeOut"></output><input type="range" id="volume" min="0" max="100" value="60"></label>
       </section>

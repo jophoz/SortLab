@@ -15,7 +15,13 @@ function lock(on){
 $('export').onclick = () => {
   if(!window.MediaRecorder || !cv.captureStream) return say('noRecorder');
   const withAudio = $('wave').value !== 'none';
-  if($('wave').value === 'file' && !fileBuffer && !media.some(m => m.audio)) return say('needAudio');
+  if($('wave').value === 'file' && !fileBuffer){
+    // só contam os arquivos que vão aparecer no vídeo: o primeiro, ou todos se passar para o próximo
+    const shown = $('nextMedia').checked ? media : media.slice(0, 1);
+    const mute = shown.filter(m => !m.audio).map(m => m.name);
+    if(!shown.length) return say('needAudio');
+    if(mute.length) return say('noSoundIn', mute.join(', '));
+  }
   let format = $('format').value, mime = pickMime(format, withAudio), note = '';
   if(!mime){ format = format === 'mp4' ? 'webm' : 'mp4'; mime = pickMime(format, withAudio); note = format.toUpperCase(); }
   if(!mime) return say('noRecorder');
