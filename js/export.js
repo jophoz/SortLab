@@ -15,11 +15,11 @@ function lock(on){
 $('export').onclick = () => {
   if(!window.MediaRecorder || !cv.captureStream) return say('noRecorder');
   const withAudio = $('wave').value !== 'none';
-  if($('wave').value === 'file' && !fileBuffer) return say('needAudio');
+  if($('wave').value === 'file' && !fileBuffer && !media.some(m => m.audio)) return say('needAudio');
   let format = $('format').value, mime = pickMime(format, withAudio), note = '';
   if(!mime){ format = format === 'mp4' ? 'webm' : 'mp4'; mime = pickMime(format, withAudio); note = format.toUpperCase(); }
   if(!mime) return say('noRecorder');
-  ensureAudio(); setPlaying(false); stopFile(); fromStart(); draw();
+  ensureAudio(); setPlaying(false); fromStart(); draw();
   const stream = cv.captureStream(num('fps'));
   if(withAudio) stream.addTrack(recOut.stream.getAudioTracks()[0]);
   chunks = []; result = null; cancelled = false; $('save').hidden = true;
@@ -45,6 +45,7 @@ $('export').onclick = () => {
 };
 $('cancel').onclick = () => { cancelled = true; setPlaying(false); if(rec && rec.state !== 'inactive') rec.stop(); };
 document.addEventListener('visibilitychange', () => {
+  if(document.hidden) stopSliced();             // o áudio não pode seguir com a tela parada
   if(!rec) return;
   if(document.hidden && rec.state === 'recording') rec.pause();
   else if(!document.hidden && rec.state === 'paused'){ last = performance.now(); rec.resume(); }

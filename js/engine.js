@@ -1,6 +1,6 @@
 /* ---------- estado ---------- */
 let media = [], mi = 0, logo = null;
-let base = [], lanes = [], phase = 'pre', t = 0, playing = false, stepAcc = 0, last = performance.now();
+let base = [], lanes = [], phase = 'pre', t = 0, playing = false, stepAcc = 0, last = performance.now(), fin = 0; // fin: segundos já tocados do som inteiro
 let rec = null, chunks = [], result = null, cancelled = false;
 
 const count = () => ($('algo').value === 'bogo' || $('rival').value === 'bogo') ? Math.min(7, num('slices')) : num('slices');
@@ -24,7 +24,7 @@ function makeShuffle(){
 function rebuild(){
   const keys = [$('algo').value, $('rival').value].filter(Boolean);
   lanes = keys.map(k => ({ key: k, ops: record(base, ALGOS[k]), arr: base.slice(), p: 0, cmp: 0, mov: 0, hl: null }));
-  phase = 'pre'; t = 0; stepAcc = 0;
+  phase = 'pre'; t = 0; stepAcc = 0; fin = 0; stopSliced();
 }
 function reshuffle(){ base = makeShuffle(); rebuild(); }
 
@@ -57,11 +57,16 @@ function tick(dt){
     stepAcc += dt * rate;
     const steps = Math.floor(stepAcc); stepAcc -= steps;
     lanes.forEach(l => advance(l, steps));
-    if(lanes.every(l => l.p >= l.ops.length)){ lanes.forEach(l => l.hl = null); phase = 'sweep'; t = 0; }
+    if(lanes.every(l => l.p >= l.ops.length)){ lanes.forEach(l => l.hl = null); phase = 'sweep'; t = 0; fin = 0;
+      const m = media[mi];                      // vídeo volta ao começo junto com o próprio som
+      if(m?.video && m.audio && soundBuffer() === m.audio) m.el.currentTime = 0;
+    }
   }
-  else if(phase === 'sweep'){ if(t >= num('sweep')){ phase = 'tail'; t = 0; } }
+  else if(phase === 'sweep'){ fin += dt; if(t >= num('sweep')){ phase = 'tail'; t = 0; } }
   else if(phase === 'tail'){
-    if(t < num('tail')) return;
+    fin += dt;
+    const full = soundBuffer()?.duration || 0;  // espera o som inteiro terminar
+    if(t < num('tail') || fin < full) return;
     if($('nextMedia').checked && mi < media.length - 1){ showMedia(mi + 1); reshuffle(); }
     else finish();
   }

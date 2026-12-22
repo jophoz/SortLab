@@ -8,6 +8,10 @@ function loadMedia(file){
     el.src = URL.createObjectURL(file);
   });
 }
+async function videoAudio(file){
+  try{ return await ac.decodeAudioData(await file.arrayBuffer()); }
+  catch{ return null; }                        // vídeo sem som ou formato não suportado
+}
 function mediaChanged(){
   $('mediaInfo').textContent = media.length ? tr('mediaCount', media.length) : tr('noMedia');
   $('clearMedia').hidden = !media.length;
@@ -16,11 +20,20 @@ function dropMedia(){ media.forEach(m => { if(m.video) m.el.pause(); URL.revokeO
 $('media').onchange = async e => {
   const files = [...e.target.files];
   if(!files.length) return;
-  const loaded = await Promise.allSettled(files.map(loadMedia));
+  if(files.some(f => f.type.startsWith('video/'))) ensureAudio();
+  const loaded = await Promise.allSettled(files.map(async f => {
+    const m = await loadMedia(f);
+    if(m.video) m.audio = await videoAudio(f);
+    return m;
+  }));
   setPlaying(false); dropMedia();
   media = loaded.filter(r => r.status === 'fulfilled').map(r => r.value);
   const bad = loaded.filter(r => r.status === 'rejected').map(r => r.reason);
   say(bad.length ? 'openFailed' : '', bad.join(', '));
+  if(media.some(m => m.audio)){                 // usa o som do vídeo que acabou de entrar
+    fileBuffer = null; $('wave').value = 'file'; labels(); persist();
+    if(!bad.length) say('videoAudio');
+  }
   mediaChanged(); rebuild();
   e.target.value = '';
 };
@@ -34,6 +47,6 @@ $('audio').onchange = async e => {
   const f = e.target.files[0];
   if(!f) return;
   ensureAudio();
-  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopFile(); say('audioLoaded', f.name); }
+  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopSliced(); say('audioLoaded', f.name); }
   catch{ say('audioFailed'); }
 };

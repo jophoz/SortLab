@@ -12,6 +12,11 @@ Abra o arquivo `index.html` no Chrome ou no Edge. Não precisa instalar nada.
 3. Clique em **Exportar vídeo** e deixe a janela visível até terminar.
 4. Clique em **Salvar vídeo**.
 
+## Som fatiado
+
+Em **Tipo de som**, escolha **Áudio fatiado** e um arquivo (ou carregue um vídeo com som).
+Durante a ordenação o áudio toca picotado, na ordem das fatias. Quando a imagem se completa, ele toca inteiro, do começo.
+
 ## Estrutura
 
 ```

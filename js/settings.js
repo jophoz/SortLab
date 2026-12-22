@@ -1,10 +1,10 @@
 /* ---------- ajustes ---------- */
-const SAVED = ['algo','rival','slices','mode','duration','wave','volume','res','fps','format','fit','look','dir','speedBy','sps','pre','sweep','tail','glow','title','nextMedia','showCmp','lines','showInfo'];
-const UNITS = { slices:'', duration:' s', volume:'%', sps:'', pre:' s', sweep:' s', tail:' s', glow:'%' };
+const SAVED = ['algo','rival','slices','mode','duration','wave','clip','volume','res','fps','format','fit','look','dir','speedBy','sps','pre','sweep','tail','glow','title','nextMedia','showCmp','lines','showInfo'];
+const UNITS = { slices:'', duration:' s', volume:'%', clip:' s', sps:'', pre:' s', sweep:' s', tail:' s', glow:'%' };
 function labels(){
   for(const [id, u] of Object.entries(UNITS)) $(id + 'Out').textContent = fmt(id === 'slices' ? count() : $(id).value) + u;
   $('bogoHint').hidden = !($('algo').value === 'bogo' || $('rival').value === 'bogo');
-  $('audioBox').hidden = $('wave').value !== 'file';
+  $('audioBox').hidden = $('clipBox').hidden = $('wave').value !== 'file';
 }
 function applySize(){
   const [w, h] = $('res').value.split('x').map(Number);
