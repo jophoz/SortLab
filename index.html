@@ -5,24 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratório de Ordenação · Astro Cat Lab</title>
 <meta name="claude:search" content="Visualizador de algoritmos de ordenação em português que transforma imagens, vídeos ou barras coloridas em animações com som. Permite comparar dois algoritmos em corrida e exportar o resultado em MP4 ou WebM. Também chamado de sort visualizer.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Bricolage + Atkinson: interface. Space Grotesk: texto desenhado dentro do vídeo. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Laboratório de Ordenação <span>· Astro Cat Lab</span></h1>
-  <p>Escolha uma imagem ou vídeo (ou use as barras), ajuste e exporte.</p>
+  <h1>Laboratório de Ordenação</h1>
+  <p class="brand">Astro Cat Lab</p>
 </header>
 
 <main>
-  <div class="stage"><canvas id="cv" width="1280" height="720" aria-label="Animação da ordenação"></canvas></div>
-  <div class="row">
+  <div class="stage" id="stage" data-phase="pre">
+    <canvas id="cv" width="1280" height="720" aria-label="Animação da ordenação"></canvas>
+  </div>
+  <ul class="legend" aria-label="O que cada cor significa">
+    <li><i class="sw-cmp"></i>Comparando</li>
+    <li><i class="sw-mov"></i>Trocando de lugar</li>
+    <li><i class="sw-ok"></i>Conferência final</li>
+  </ul>
+  <div class="transport">
     <button id="play" class="main">Reproduzir</button>
     <button id="restart">Do início</button>
     <button id="shuffle">Embaralhar</button>
     <button id="full">Tela cheia</button>
-    <button id="export" class="push">Exportar vídeo</button>
+    <span class="spacer"></span>
+    <button id="export" class="rec">Exportar vídeo</button>
     <button id="cancel" hidden>Cancelar</button>
     <button id="save" class="main" hidden>Salvar vídeo</button>
   </div>
@@ -36,52 +47,74 @@
   </div>
   <fieldset id="panel">
     <div id="paneA">
-      <label class="file">Escolher imagens ou vídeos<input type="file" id="media" accept="image/*,video/*" multiple></label>
-      <p class="hint" id="mediaInfo">Sem arquivo: mostrando barras coloridas.</p>
-      <button id="clearMedia" hidden style="width:100%;margin-bottom:11px">Remover arquivos</button>
-      <label class="check"><input type="checkbox" id="nextMedia"> Passar para o próximo arquivo ao terminar</label>
-      <label>Algoritmo<select id="algo"></select></label>
-      <label>Corrida contra<select id="rival"></select></label>
-      <label>Quantidade de fatias <output id="slicesOut"></output><input type="range" id="slices" min="6" max="256" value="48"></label>
-      <p class="hint" id="bogoHint" hidden>O Bogo Sort é sorteio puro, por isso fica limitado a 7 fatias.</p>
-      <label>Embaralhamento<select id="mode">
-        <option value="random">Aleatório</option><option value="reverse">Invertido</option>
-        <option value="nearly">Quase ordenado</option><option value="saw">Dente de serra</option></select></label>
-      <label>Duração da ordenação <output id="durationOut"></output><input type="range" id="duration" min="2" max="60" step="0.5" value="7"></label>
-      <label>Som<select id="wave">
-        <option value="square">Onda quadrada</option><option value="triangle">Onda triangular</option>
-        <option value="sine">Onda senoidal</option><option value="file">Arquivo de áudio</option>
-        <option value="none">Sem som</option></select></label>
-      <label class="file" id="audioBox" hidden>Escolher áudio<input type="file" id="audio" accept="audio/*"></label>
-      <label>Volume <output id="volumeOut"></output><input type="range" id="volume" min="0" max="100" value="60"></label>
+      <section>
+        <h2>Material</h2>
+        <label class="file">Escolher imagens ou vídeos<input type="file" id="media" accept="image/*,video/*" multiple></label>
+        <p class="hint" id="mediaInfo">Sem arquivo: mostrando barras coloridas.</p>
+        <button id="clearMedia" class="wide" hidden>Remover arquivos</button>
+        <label class="check"><input type="checkbox" id="nextMedia"> Passar para o próximo arquivo ao terminar</label>
+      </section>
+      <section>
+        <h2>Ordenação</h2>
+        <label>Algoritmo<select id="algo"></select></label>
+        <label>Corrida contra<select id="rival"></select></label>
+        <label>Quantidade de fatias <output id="slicesOut"></output><input type="range" id="slices" min="6" max="256" value="48"></label>
+        <p class="hint" id="bogoHint" hidden>O Bogo Sort é sorteio puro, por isso fica limitado a 7 fatias.</p>
+        <label>Embaralhamento<select id="mode">
+          <option value="random">Aleatório</option><option value="reverse">Invertido</option>
+          <option value="nearly">Quase ordenado</option><option value="saw">Dente de serra</option></select></label>
+        <label>Duração da ordenação <output id="durationOut"></output><input type="range" id="duration" min="2" max="60" step="0.5" value="7"></label>
+      </section>
+      <section>
+        <h2>Som</h2>
+        <label>Tipo de som<select id="wave">
+          <option value="square">Onda quadrada</option><option value="triangle">Onda triangular</option>
+          <option value="sine">Onda senoidal</option><option value="file">Arquivo de áudio</option>
+          <option value="none">Sem som</option></select></label>
+        <label class="file" id="audioBox" hidden>Escolher áudio<input type="file" id="audio" accept="audio/*"></label>
+        <label>Volume <output id="volumeOut"></output><input type="range" id="volume" min="0" max="100" value="60"></label>
+      </section>
     </div>
     <div id="paneB" hidden>
-      <label>Formato do vídeo<select id="res">
-        <option value="1280x720">Horizontal 1280×720</option><option value="1920x1080">Horizontal 1920×1080</option>
-        <option value="1080x1920">Vertical 1080×1920 (Shorts, Reels)</option><option value="1080x1080">Quadrado 1080×1080</option></select></label>
-      <label>Quadros por segundo<select id="fps"><option>60</option><option>30</option></select></label>
-      <label>Tipo de arquivo<select id="format"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
-      <label>Ajuste da imagem<select id="fit">
-        <option value="contain">Encaixar inteira</option><option value="cover">Cortar para preencher</option>
-        <option value="stretch">Esticar</option></select></label>
-      <label>Desenho<select id="look"><option value="auto">Automático (imagem, se houver)</option><option value="bars">Sempre barras</option></select></label>
-      <label>Direção<select id="dir"><option value="cols">Colunas</option><option value="rows">Linhas</option></select></label>
-      <label>Controlar velocidade por<select id="speedBy"><option value="duration">Duração total</option><option value="sps">Passos por segundo</option></select></label>
-      <label>Passos por segundo <output id="spsOut"></output><input type="range" id="sps" min="5" max="2000" step="5" value="120"></label>
-      <label>Pausa antes de começar <output id="preOut"></output><input type="range" id="pre" min="0" max="5" step="0.1" value="0.5"></label>
-      <label>Varredura final <output id="sweepOut"></output><input type="range" id="sweep" min="0" max="5" step="0.1" value="1.6"></label>
-      <label>Pausa depois de terminar <output id="tailOut"></output><input type="range" id="tail" min="0" max="8" step="0.1" value="1"></label>
-      <label>Força do destaque <output id="glowOut"></output><input type="range" id="glow" min="0" max="100" value="55"></label>
-      <label class="check"><input type="checkbox" id="showCmp" checked> Animar as comparações</label>
-      <label class="check"><input type="checkbox" id="lines"> Linhas entre as fatias</label>
-      <label class="check"><input type="checkbox" id="showInfo" checked> Nome e contadores no vídeo</label>
-      <label>Título no vídeo (apague para esconder)<input type="text" id="title" value="Astro Cat Lab" maxlength="50"></label>
-      <label class="file">Escolher logo do canal<input type="file" id="logo" accept="image/*"></label>
+      <section>
+        <h2>Arquivo de vídeo</h2>
+        <label>Formato do vídeo<select id="res">
+          <option value="1280x720">Horizontal 1280×720</option><option value="1920x1080">Horizontal 1920×1080</option>
+          <option value="1080x1920">Vertical 1080×1920 (Shorts, Reels)</option><option value="1080x1080">Quadrado 1080×1080</option></select></label>
+        <div class="pair">
+          <label>Quadros por segundo<select id="fps"><option>60</option><option>30</option></select></label>
+          <label>Tipo de arquivo<select id="format"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
+        </div>
+      </section>
+      <section>
+        <h2>Desenho</h2>
+        <label>Ajuste da imagem<select id="fit">
+          <option value="contain">Encaixar inteira</option><option value="cover">Cortar para preencher</option>
+          <option value="stretch">Esticar</option></select></label>
+        <label>Desenho<select id="look"><option value="auto">Automático (imagem, se houver)</option><option value="bars">Sempre barras</option></select></label>
+        <label>Direção<select id="dir"><option value="cols">Colunas</option><option value="rows">Linhas</option></select></label>
+        <label>Força do destaque <output id="glowOut"></output><input type="range" id="glow" min="0" max="100" value="55"></label>
+        <label class="check"><input type="checkbox" id="showCmp" checked> Animar as comparações</label>
+        <label class="check"><input type="checkbox" id="lines"> Linhas entre as fatias</label>
+      </section>
+      <section>
+        <h2>Tempo</h2>
+        <label>Controlar velocidade por<select id="speedBy"><option value="duration">Duração total</option><option value="sps">Passos por segundo</option></select></label>
+        <label>Passos por segundo <output id="spsOut"></output><input type="range" id="sps" min="5" max="2000" step="5" value="120"></label>
+        <label>Pausa antes de começar <output id="preOut"></output><input type="range" id="pre" min="0" max="5" step="0.1" value="0.5"></label>
+        <label>Varredura final <output id="sweepOut"></output><input type="range" id="sweep" min="0" max="5" step="0.1" value="1.6"></label>
+        <label>Pausa depois de terminar <output id="tailOut"></output><input type="range" id="tail" min="0" max="8" step="0.1" value="1"></label>
+      </section>
+      <section>
+        <h2>Marca do canal</h2>
+        <label class="check"><input type="checkbox" id="showInfo" checked> Nome e contadores no vídeo</label>
+        <label>Título no vídeo (apague para esconder)<input type="text" id="title" value="Astro Cat Lab" maxlength="50"></label>
+        <label class="file">Escolher logo do canal<input type="file" id="logo" accept="image/*"></label>
+      </section>
     </div>
   </fieldset>
 </aside>
 </div>
-
 <script src="js/util.js"></script>
 <script src="js/algorithms.js"></script>
 <script src="js/engine.js"></script>

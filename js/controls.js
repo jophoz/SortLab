@@ -16,8 +16,16 @@ function frame(now){
   const dt = Math.min((now - last) / 1000, .25);
   last = now;
   if(playing) tick(Math.max(0, dt));
-  draw(); sound();
+  draw(); sound(); showProgress();
   requestAnimationFrame(frame);
+}
+/* barra na base do palco: avança com a ordenação e fica verde na conferência */
+const stage = $('stage');
+function showProgress(){
+  const p = phase === 'sort' ? Math.max(0, ...lanes.map(l => l.ops.length ? l.p / l.ops.length : 1))
+          : phase === 'pre' ? 0 : 1;
+  stage.dataset.phase = phase;
+  stage.style.setProperty('--progress', p.toFixed(4));
 }
 function fromStart(){ showMedia(0); rebuild(); }
 
