@@ -17,7 +17,8 @@ Abra o arquivo `index.html` no Chrome ou no Edge. Não precisa instalar nada.
 ```
 index.html          estrutura da página (HTML)
 css/style.css       visual
-js/util.js          atalhos usados em todo lugar ($, num, say, canvas)
+js/util.js          atalhos usados em todo lugar ($, num, canvas)
+js/i18n.js          textos em português e inglês, troca de idioma
 js/algorithms.js    os algoritmos de ordenação
 js/engine.js        estado, embaralhamento e avanço da animação
 js/render.js        desenho no canvas

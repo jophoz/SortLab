@@ -1,7 +1,7 @@
 /* ---------- controle ---------- */
 function setPlaying(on){
   playing = on; last = performance.now();
-  $('play').textContent = on ? 'Pausar' : 'Reproduzir';
+  $('play').textContent = tr(on ? 'pause' : 'play');
   const m = media[mi];
   if(m && m.video){ if(on) m.el.play().catch(() => {}); else m.el.pause(); }
 }
@@ -37,7 +37,7 @@ $('play').onclick = () => {
 };
 $('restart').onclick = () => { setPlaying(false); fromStart(); };
 $('shuffle').onclick = () => { setPlaying(false); showMedia(0); reshuffle(); };
-$('full').onclick = () => cv.requestFullscreen?.().catch(() => say('Tela cheia não está disponível aqui.'));
+$('full').onclick = () => cv.requestFullscreen?.().catch(() => say('noFullscreen'));
 addEventListener('keydown', e => {
   if(e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)){ e.preventDefault(); $('play').click(); }
 });

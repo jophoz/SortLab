@@ -11,8 +11,9 @@ function record(start, fn){
   fn(h);
   return ops;
 }
+/* nomes exibidos: STRINGS[lang].algos em i18n.js */
 const ALGOS = {
-  quick: ['Quick Sort', ({n, less, swap}) => {
+  quick: ({n, less, swap}) => {
     const stack = [[0, n - 1]];
     while(stack.length){
       const [lo, hi] = stack.pop();
@@ -23,8 +24,8 @@ const ALGOS = {
       swap(p, hi);
       stack.push([p + 1, hi], [lo, p - 1]);
     }
-  }],
-  merge: ['Merge Sort', ({a, n, look, write}) => {
+  },
+  merge: ({a, n, look, write}) => {
     (function sort(lo, hi){
       if(hi - lo < 2) return;
       const mid = (lo + hi) >> 1;
@@ -38,8 +39,8 @@ const ALGOS = {
       while(i < left.length) write(k++, left[i++]);
       while(j < right.length) write(k++, right[j++]);
     })(0, n);
-  }],
-  heap: ['Heap Sort', ({n, less, swap}) => {
+  },
+  heap: ({n, less, swap}) => {
     function down(i, end){
       for(;;){
         let c = 2 * i + 1;
@@ -51,30 +52,30 @@ const ALGOS = {
     }
     for(let i = (n >> 1) - 1; i >= 0; i--) down(i, n);
     for(let end = n - 1; end > 0; end--){ swap(0, end); down(0, end); }
-  }],
-  shell: ['Shell Sort', ({n, less, swap}) => {
+  },
+  shell: ({n, less, swap}) => {
     for(let g = n >> 1; g > 0; g >>= 1)
       for(let i = g; i < n; i++)
         for(let j = i; j >= g && less(j, j - g); j -= g) swap(j, j - g);
-  }],
-  insertion: ['Insertion Sort (inserção)', ({n, less, swap}) => {
+  },
+  insertion: ({n, less, swap}) => {
     for(let i = 1; i < n; i++) for(let j = i; j > 0 && less(j, j - 1); j--) swap(j, j - 1);
-  }],
-  selection: ['Selection Sort (seleção)', ({n, less, swap}) => {
+  },
+  selection: ({n, less, swap}) => {
     for(let i = 0; i < n - 1; i++){
       let m = i;
       for(let j = i + 1; j < n; j++) if(less(j, m)) m = j;
       swap(i, m);
     }
-  }],
-  bubble: ['Bubble Sort (bolha)', ({n, less, swap}) => {
+  },
+  bubble: ({n, less, swap}) => {
     for(let end = n - 1; end > 0; end--){
       let moved = false;
       for(let i = 0; i < end; i++) if(less(i + 1, i)){ swap(i, i + 1); moved = true; }
       if(!moved) break;
     }
-  }],
-  shaker: ['Shaker Sort (coqueteleira)', ({n, less, swap}) => {
+  },
+  shaker: ({n, less, swap}) => {
     let lo = 0, hi = n - 1, moved = true;
     while(moved){
       moved = false;
@@ -83,34 +84,34 @@ const ALGOS = {
       for(let i = hi; i > lo; i--) if(less(i, i - 1)){ swap(i, i - 1); moved = true; }
       lo++;
     }
-  }],
-  comb: ['Comb Sort (pente)', ({n, less, swap}) => {
+  },
+  comb: ({n, less, swap}) => {
     let gap = n, moved = true;
     while(gap > 1 || moved){
       gap = Math.max(1, Math.floor(gap / 1.3));
       moved = false;
       for(let i = 0; i + gap < n; i++) if(less(i + gap, i)){ swap(i, i + gap); moved = true; }
     }
-  }],
-  gnome: ['Gnome Sort (gnomo)', ({n, less, swap}) => {
+  },
+  gnome: ({n, less, swap}) => {
     let i = 1;
     while(i < n){
       if(i > 0 && less(i, i - 1)){ swap(i, i - 1); i--; } else i++;
     }
-  }],
-  radix: ['Radix Sort', ({a, n, write}) => {
+  },
+  radix: ({a, n, write}) => {
     for(let d = 1; d < n; d *= 4){
       const buckets = [[], [], [], []];
       for(const v of a) buckets[Math.floor(v / d) % 4].push(v);
       buckets.flat().forEach((v, i) => write(i, v));
     }
-  }],
-  bogo: ['Bogo Sort (sorteio)', ({n, less, swap}) => {
+  },
+  bogo: ({n, less, swap}) => {
     for(let tries = 0; tries < 200000; tries++){
       let ok = true;
       for(let i = 1; i < n; i++) if(less(i, i - 1)){ ok = false; break; }
       if(ok) return;
       for(let i = n - 1; i > 0; i--) swap(i, Math.floor(Math.random() * (i + 1)));
     }
-  }]
+  }
 };

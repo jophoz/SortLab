@@ -23,7 +23,7 @@ function makeShuffle(){
 }
 function rebuild(){
   const keys = [$('algo').value, $('rival').value].filter(Boolean);
-  lanes = keys.map(k => ({ name: ALGOS[k][0], ops: record(base, ALGOS[k][1]), arr: base.slice(), p: 0, cmp: 0, mov: 0, hl: null }));
+  lanes = keys.map(k => ({ key: k, ops: record(base, ALGOS[k]), arr: base.slice(), p: 0, cmp: 0, mov: 0, hl: null }));
   phase = 'pre'; t = 0; stepAcc = 0;
 }
 function reshuffle(){ base = makeShuffle(); rebuild(); }

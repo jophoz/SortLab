@@ -2,7 +2,7 @@
 const SAVED = ['algo','rival','slices','mode','duration','wave','volume','res','fps','format','fit','look','dir','speedBy','sps','pre','sweep','tail','glow','title','nextMedia','showCmp','lines','showInfo'];
 const UNITS = { slices:'', duration:' s', volume:'%', sps:'', pre:' s', sweep:' s', tail:' s', glow:'%' };
 function labels(){
-  for(const [id, u] of Object.entries(UNITS)) $(id + 'Out').textContent = (id === 'slices' ? count() : $(id).value.replace('.', ',')) + u;
+  for(const [id, u] of Object.entries(UNITS)) $(id + 'Out').textContent = fmt(id === 'slices' ? count() : $(id).value) + u;
   $('bogoHint').hidden = !($('algo').value === 'bogo' || $('rival').value === 'bogo');
   $('audioBox').hidden = $('wave').value !== 'file';
 }

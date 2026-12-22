@@ -1,14 +1,17 @@
 /* ---------- inicialização (carregado por último) ---------- */
 function fillAlgoSelects(){
-  for(const [k, [name]] of Object.entries(ALGOS)){
-    $('algo').add(new Option(name, k));
-    $('rival').add(new Option(name, k));
+  // os nomes são preenchidos por applyLang()
+  for(const k of Object.keys(ALGOS)){
+    $('algo').add(new Option('', k));
+    $('rival').add(new Option('', k));
   }
-  $('rival').add(new Option('Ninguém (só um algoritmo)', ''), 0);
+  $('rival').add(new Option('', ''), 0);
   $('rival').value = '';
 }
 
 fillAlgoSelects();
 restoreSettings();
 bindSettings();
-applySize(); labels(); reshuffle(); requestAnimationFrame(frame);
+applyLang(savedLang());
+$('lang').onclick = () => applyLang(lang === 'pt' ? 'en' : 'pt');
+applySize(); reshuffle(); requestAnimationFrame(frame);

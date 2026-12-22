@@ -26,9 +26,9 @@ function drawLane(l, x, y, w, h){
     const head = 54 * unit;
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = '#eef0ff'; ctx.font = `700 ${22 * unit}px ${FONT}`;
-    ctx.fillText(l.name, x, y + 22 * unit, w);
+    ctx.fillText(algoName(l.key), x, y + 22 * unit, w);
     ctx.fillStyle = '#9aa0c6'; ctx.font = `500 ${16 * unit}px ${FONT}`;
-    ctx.fillText(`${l.cmp.toLocaleString('pt-BR')} comparações · ${l.mov.toLocaleString('pt-BR')} movimentos`, x, y + 44 * unit, w);
+    ctx.fillText(tr('counters', fmt(l.cmp), fmt(l.mov)), x, y + 44 * unit, w);
     y += head; h -= head;
   }
   let s, d = [x, y, w, h];

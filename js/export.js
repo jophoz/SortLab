@@ -5,18 +5,20 @@ function pickMime(format, withAudio){
     : (withAudio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['video/webm;codecs=vp9', 'video/webm']);
   return list.find(m => MediaRecorder.isTypeSupported(m));
 }
+// aviso quando o navegador não aceitou o formato escolhido (note = formato usado)
+const onlyNote = f => f ? tr('onlyFormat', f) : '';
 function lock(on){
   $('panel').disabled = on;
   for(const id of ['play','restart','shuffle','export']) $(id).disabled = on;
   $('cancel').hidden = !on;
 }
 $('export').onclick = () => {
-  if(!window.MediaRecorder || !cv.captureStream) return say('Este navegador não grava vídeo. Use Chrome ou Edge no computador.');
+  if(!window.MediaRecorder || !cv.captureStream) return say('noRecorder');
   const withAudio = $('wave').value !== 'none';
-  if($('wave').value === 'file' && !fileBuffer) return say('Escolha o arquivo de áudio ou troque o tipo de som.');
+  if($('wave').value === 'file' && !fileBuffer) return say('needAudio');
   let format = $('format').value, mime = pickMime(format, withAudio), note = '';
-  if(!mime){ format = format === 'mp4' ? 'webm' : 'mp4'; mime = pickMime(format, withAudio); note = ` (o navegador só permitiu ${format.toUpperCase()})`; }
-  if(!mime) return say('Este navegador não grava vídeo. Use Chrome ou Edge no computador.');
+  if(!mime){ format = format === 'mp4' ? 'webm' : 'mp4'; mime = pickMime(format, withAudio); note = format.toUpperCase(); }
+  if(!mime) return say('noRecorder');
   ensureAudio(); setPlaying(false); stopFile(); fromStart(); draw();
   const stream = cv.captureStream(num('fps'));
   if(withAudio) stream.addTrack(recOut.stream.getAudioTracks()[0]);
@@ -27,18 +29,18 @@ $('export').onclick = () => {
     rec.onstop = () => {
       stream.getVideoTracks().forEach(x => x.stop());
       rec = null; lock(false);
-      if(cancelled){ say('Gravação cancelada.'); return; }
+      if(cancelled){ say('cancelled'); return; }
       const blob = new Blob(chunks, { type: mime.split(';')[0] });
       result = { blob, name: `astro-cat-lab-${$('algo').value}-${Date.now()}.${format}` };
       $('save').hidden = false;
-      say(`Vídeo pronto: ${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB${note}. Clique em "Salvar vídeo".`);
+      say('ready', fmt(blob.size / 1048576, 1), onlyNote(note));
     };
     rec.start(1000);
   }catch{
-    rec = null; return say('A gravação falhou. Tente uma resolução menor ou WebM.');
+    rec = null; return say('recFailed');
   }
   lock(true);
-  say(`Gravando em tempo real${note}. Deixe esta janela visível até terminar.`);
+  say('recording', onlyNote(note));
   setPlaying(true);
 };
 $('cancel').onclick = () => { cancelled = true; setPlaying(false); if(rec && rec.state !== 'inactive') rec.stop(); };
@@ -51,11 +53,10 @@ $('save').onclick = async () => {
   if(!result) return;
   if(window.claude?.use){
     const downloads = await window.claude.use('downloads');
-    if(!downloads) return say('Não é possível salvar nesta visualização. Abra a página no navegador do computador.');
-    try{ await downloads.save({ filename: result.name, data: result.blob }); say('Vídeo salvo.'); }
+    if(!downloads) return say('cantSaveHere');
+    try{ await downloads.save({ filename: result.name, data: result.blob }); say('saved'); }
     catch(err){
-      say(err.code === 'declined' ? 'Salvamento cancelado. O botão continua disponível.' :
-        'Não consegui salvar aqui. Abra a página no navegador do computador e tente de novo.');
+      say(err.code === 'declined' ? 'saveDeclined' : 'saveFailed');
     }
   } else {
     const a = document.createElement('a');

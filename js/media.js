@@ -9,7 +9,7 @@ function loadMedia(file){
   });
 }
 function mediaChanged(){
-  $('mediaInfo').textContent = media.length ? `${media.length} arquivo(s) carregado(s).` : 'Sem arquivo: mostrando barras coloridas.';
+  $('mediaInfo').textContent = media.length ? tr('mediaCount', media.length) : tr('noMedia');
   $('clearMedia').hidden = !media.length;
 }
 function dropMedia(){ media.forEach(m => { if(m.video) m.el.pause(); URL.revokeObjectURL(m.el.src); }); media = []; mi = 0; }
@@ -20,7 +20,7 @@ $('media').onchange = async e => {
   setPlaying(false); dropMedia();
   media = loaded.filter(r => r.status === 'fulfilled').map(r => r.value);
   const bad = loaded.filter(r => r.status === 'rejected').map(r => r.reason);
-  say(bad.length ? `Não consegui abrir: ${bad.join(', ')}` : '');
+  say(bad.length ? 'openFailed' : '', bad.join(', '));
   mediaChanged(); rebuild();
   e.target.value = '';
 };
@@ -28,12 +28,12 @@ $('clearMedia').onclick = () => { setPlaying(false); dropMedia(); mediaChanged()
 $('logo').onchange = e => {
   const f = e.target.files[0];
   if(!f) return;
-  loadMedia(f).then(m => { if(!m.video) logo = m.el; }).catch(() => say('Não consegui abrir o logo.'));
+  loadMedia(f).then(m => { if(!m.video) logo = m.el; }).catch(() => say('logoFailed'));
 };
 $('audio').onchange = async e => {
   const f = e.target.files[0];
   if(!f) return;
   ensureAudio();
-  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopFile(); say(`Áudio carregado: ${f.name}`); }
-  catch{ say('Não consegui ler esse áudio. Tente MP3 ou WAV.'); }
+  try{ fileBuffer = await ac.decodeAudioData(await f.arrayBuffer()); stopFile(); say('audioLoaded', f.name); }
+  catch{ say('audioFailed'); }
 };

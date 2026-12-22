@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratório de Ordenação · Astro Cat Lab</title>
-<meta name="claude:search" content="Visualizador de algoritmos de ordenação em português que transforma imagens, vídeos ou barras coloridas em animações com som. Permite comparar dois algoritmos em corrida e exportar o resultado em MP4 ou WebM. Também chamado de sort visualizer.">
+<meta name="claude:search" content="Visualizador de algoritmos de ordenação em português e inglês que transforma imagens, vídeos ou barras coloridas em animações com som. Permite comparar dois algoritmos em corrida e exportar o resultado em MP4 ou WebM. Também chamado de sort visualizer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Bricolage + Atkinson: interface. Space Grotesk: texto desenhado dentro do vídeo. -->
@@ -12,110 +12,113 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- Textos: data-i18n / data-i18n-aria apontam para as chaves de js/i18n.js -->
 <div class="wrap">
 <header>
-  <h1>Laboratório de Ordenação</h1>
+  <h1 data-i18n="h1">Laboratório de Ordenação</h1>
   <p class="brand">Astro Cat Lab</p>
+  <button id="lang" class="lang"></button>
 </header>
 
 <main>
   <div class="stage" id="stage" data-phase="pre">
-    <canvas id="cv" width="1280" height="720" aria-label="Animação da ordenação"></canvas>
+    <canvas id="cv" width="1280" height="720" data-i18n-aria="stageAria"></canvas>
   </div>
-  <ul class="legend" aria-label="O que cada cor significa">
-    <li><i class="sw-cmp"></i>Comparando</li>
-    <li><i class="sw-mov"></i>Trocando de lugar</li>
-    <li><i class="sw-ok"></i>Conferência final</li>
+  <ul class="legend" data-i18n-aria="legendAria">
+    <li><i class="sw-cmp"></i><span data-i18n="legCmp">Comparando</span></li>
+    <li><i class="sw-mov"></i><span data-i18n="legMov">Trocando de lugar</span></li>
+    <li><i class="sw-ok"></i><span data-i18n="legOk">Conferência final</span></li>
   </ul>
   <div class="transport">
     <button id="play" class="main">Reproduzir</button>
-    <button id="restart">Do início</button>
-    <button id="shuffle">Embaralhar</button>
-    <button id="full">Tela cheia</button>
+    <button id="restart" data-i18n="restart">Do início</button>
+    <button id="shuffle" data-i18n="shuffle">Embaralhar</button>
+    <button id="full" data-i18n="full">Tela cheia</button>
     <span class="spacer"></span>
-    <button id="export" class="rec">Exportar vídeo</button>
-    <button id="cancel" hidden>Cancelar</button>
-    <button id="save" class="main" hidden>Salvar vídeo</button>
+    <button id="export" class="rec" data-i18n="export">Exportar vídeo</button>
+    <button id="cancel" data-i18n="cancel" hidden>Cancelar</button>
+    <button id="save" class="main" data-i18n="save" hidden>Salvar vídeo</button>
   </div>
   <div id="status" role="status"></div>
 </main>
 
 <aside>
   <div class="tabs" role="tablist">
-    <button role="tab" id="tabA" aria-selected="true">Básico</button>
-    <button role="tab" id="tabB" aria-selected="false">Avançado</button>
+    <button role="tab" id="tabA" aria-selected="true" data-i18n="tabA">Básico</button>
+    <button role="tab" id="tabB" aria-selected="false" data-i18n="tabB">Avançado</button>
   </div>
   <fieldset id="panel">
     <div id="paneA">
       <section>
-        <h2>Material</h2>
-        <label class="file">Escolher imagens ou vídeos<input type="file" id="media" accept="image/*,video/*" multiple></label>
-        <p class="hint" id="mediaInfo">Sem arquivo: mostrando barras coloridas.</p>
-        <button id="clearMedia" class="wide" hidden>Remover arquivos</button>
-        <label class="check"><input type="checkbox" id="nextMedia"> Passar para o próximo arquivo ao terminar</label>
+        <h2 data-i18n="gMaterial">Material</h2>
+        <label class="file"><span data-i18n="pickMedia">Escolher imagens ou vídeos</span><input type="file" id="media" accept="image/*,video/*" multiple></label>
+        <p class="hint" id="mediaInfo"></p>
+        <button id="clearMedia" class="wide" data-i18n="clearMedia" hidden>Remover arquivos</button>
+        <label class="check"><input type="checkbox" id="nextMedia"> <span data-i18n="nextMedia">Passar para o próximo arquivo ao terminar</span></label>
       </section>
       <section>
-        <h2>Ordenação</h2>
-        <label>Algoritmo<select id="algo"></select></label>
-        <label>Corrida contra<select id="rival"></select></label>
-        <label>Quantidade de fatias <output id="slicesOut"></output><input type="range" id="slices" min="6" max="256" value="48"></label>
-        <p class="hint" id="bogoHint" hidden>O Bogo Sort é sorteio puro, por isso fica limitado a 7 fatias.</p>
-        <label>Embaralhamento<select id="mode">
-          <option value="random">Aleatório</option><option value="reverse">Invertido</option>
-          <option value="nearly">Quase ordenado</option><option value="saw">Dente de serra</option></select></label>
-        <label>Duração da ordenação <output id="durationOut"></output><input type="range" id="duration" min="2" max="60" step="0.5" value="7"></label>
+        <h2 data-i18n="gSort">Ordenação</h2>
+        <label><span data-i18n="algo">Algoritmo</span><select id="algo"></select></label>
+        <label><span data-i18n="rival">Corrida contra</span><select id="rival"></select></label>
+        <label><span data-i18n="slices">Quantidade de fatias</span> <output id="slicesOut"></output><input type="range" id="slices" min="6" max="256" value="48"></label>
+        <p class="hint" id="bogoHint" data-i18n="bogoHint" hidden>O Bogo Sort é sorteio puro, por isso fica limitado a 7 fatias.</p>
+        <label><span data-i18n="mode">Embaralhamento</span><select id="mode">
+          <option value="random" data-i18n="mRandom">Aleatório</option><option value="reverse" data-i18n="mReverse">Invertido</option>
+          <option value="nearly" data-i18n="mNearly">Quase ordenado</option><option value="saw" data-i18n="mSaw">Dente de serra</option></select></label>
+        <label><span data-i18n="duration">Duração da ordenação</span> <output id="durationOut"></output><input type="range" id="duration" min="2" max="60" step="0.5" value="7"></label>
       </section>
       <section>
-        <h2>Som</h2>
-        <label>Tipo de som<select id="wave">
-          <option value="square">Onda quadrada</option><option value="triangle">Onda triangular</option>
-          <option value="sine">Onda senoidal</option><option value="file">Arquivo de áudio</option>
-          <option value="none">Sem som</option></select></label>
-        <label class="file" id="audioBox" hidden>Escolher áudio<input type="file" id="audio" accept="audio/*"></label>
-        <label>Volume <output id="volumeOut"></output><input type="range" id="volume" min="0" max="100" value="60"></label>
+        <h2 data-i18n="gSound">Som</h2>
+        <label><span data-i18n="wave">Tipo de som</span><select id="wave">
+          <option value="square" data-i18n="wSquare">Onda quadrada</option><option value="triangle" data-i18n="wTriangle">Onda triangular</option>
+          <option value="sine" data-i18n="wSine">Onda senoidal</option><option value="file" data-i18n="wFile">Arquivo de áudio</option>
+          <option value="none" data-i18n="wNone">Sem som</option></select></label>
+        <label class="file" id="audioBox" hidden><span data-i18n="pickAudio">Escolher áudio</span><input type="file" id="audio" accept="audio/*"></label>
+        <label><span data-i18n="volume">Volume</span> <output id="volumeOut"></output><input type="range" id="volume" min="0" max="100" value="60"></label>
       </section>
     </div>
     <div id="paneB" hidden>
       <section>
-        <h2>Arquivo de vídeo</h2>
-        <label>Formato do vídeo<select id="res">
-          <option value="1280x720">Horizontal 1280×720</option><option value="1920x1080">Horizontal 1920×1080</option>
-          <option value="1080x1920">Vertical 1080×1920 (Shorts, Reels)</option><option value="1080x1080">Quadrado 1080×1080</option></select></label>
+        <h2 data-i18n="gVideo">Arquivo de vídeo</h2>
+        <label><span data-i18n="res">Formato do vídeo</span><select id="res">
+          <option value="1280x720" data-i18n="rH720">Horizontal 1280×720</option><option value="1920x1080" data-i18n="rH1080">Horizontal 1920×1080</option>
+          <option value="1080x1920" data-i18n="rV">Vertical 1080×1920 (Shorts, Reels)</option><option value="1080x1080" data-i18n="rSq">Quadrado 1080×1080</option></select></label>
         <div class="pair">
-          <label>Quadros por segundo<select id="fps"><option>60</option><option>30</option></select></label>
-          <label>Tipo de arquivo<select id="format"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
+          <label><span data-i18n="fps">Quadros por segundo</span><select id="fps"><option>60</option><option>30</option></select></label>
+          <label><span data-i18n="format">Tipo de arquivo</span><select id="format"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
         </div>
       </section>
       <section>
-        <h2>Desenho</h2>
-        <label>Ajuste da imagem<select id="fit">
-          <option value="contain">Encaixar inteira</option><option value="cover">Cortar para preencher</option>
-          <option value="stretch">Esticar</option></select></label>
-        <label>Desenho<select id="look"><option value="auto">Automático (imagem, se houver)</option><option value="bars">Sempre barras</option></select></label>
-        <label>Direção<select id="dir"><option value="cols">Colunas</option><option value="rows">Linhas</option></select></label>
-        <label>Força do destaque <output id="glowOut"></output><input type="range" id="glow" min="0" max="100" value="55"></label>
-        <label class="check"><input type="checkbox" id="showCmp" checked> Animar as comparações</label>
-        <label class="check"><input type="checkbox" id="lines"> Linhas entre as fatias</label>
+        <h2 data-i18n="gDraw">Desenho</h2>
+        <label><span data-i18n="fit">Ajuste da imagem</span><select id="fit">
+          <option value="contain" data-i18n="fContain">Encaixar inteira</option><option value="cover" data-i18n="fCover">Cortar para preencher</option>
+          <option value="stretch" data-i18n="fStretch">Esticar</option></select></label>
+        <label><span data-i18n="look">Desenho</span><select id="look"><option value="auto" data-i18n="lAuto">Automático (imagem, se houver)</option><option value="bars" data-i18n="lBars">Sempre barras</option></select></label>
+        <label><span data-i18n="dir">Direção</span><select id="dir"><option value="cols" data-i18n="dCols">Colunas</option><option value="rows" data-i18n="dRows">Linhas</option></select></label>
+        <label><span data-i18n="glow">Força do destaque</span> <output id="glowOut"></output><input type="range" id="glow" min="0" max="100" value="55"></label>
+        <label class="check"><input type="checkbox" id="showCmp" checked> <span data-i18n="showCmp">Animar as comparações</span></label>
+        <label class="check"><input type="checkbox" id="lines"> <span data-i18n="lines">Linhas entre as fatias</span></label>
       </section>
       <section>
-        <h2>Tempo</h2>
-        <label>Controlar velocidade por<select id="speedBy"><option value="duration">Duração total</option><option value="sps">Passos por segundo</option></select></label>
-        <label>Passos por segundo <output id="spsOut"></output><input type="range" id="sps" min="5" max="2000" step="5" value="120"></label>
-        <label>Pausa antes de começar <output id="preOut"></output><input type="range" id="pre" min="0" max="5" step="0.1" value="0.5"></label>
-        <label>Varredura final <output id="sweepOut"></output><input type="range" id="sweep" min="0" max="5" step="0.1" value="1.6"></label>
-        <label>Pausa depois de terminar <output id="tailOut"></output><input type="range" id="tail" min="0" max="8" step="0.1" value="1"></label>
+        <h2 data-i18n="gTime">Tempo</h2>
+        <label><span data-i18n="speedBy">Controlar velocidade por</span><select id="speedBy"><option value="duration" data-i18n="sDur">Duração total</option><option value="sps" data-i18n="sSps">Passos por segundo</option></select></label>
+        <label><span data-i18n="sps">Passos por segundo</span> <output id="spsOut"></output><input type="range" id="sps" min="5" max="2000" step="5" value="120"></label>
+        <label><span data-i18n="pre">Pausa antes de começar</span> <output id="preOut"></output><input type="range" id="pre" min="0" max="5" step="0.1" value="0.5"></label>
+        <label><span data-i18n="sweep">Varredura final</span> <output id="sweepOut"></output><input type="range" id="sweep" min="0" max="5" step="0.1" value="1.6"></label>
+        <label><span data-i18n="tail">Pausa depois de terminar</span> <output id="tailOut"></output><input type="range" id="tail" min="0" max="8" step="0.1" value="1"></label>
       </section>
       <section>
-        <h2>Marca do canal</h2>
-        <label class="check"><input type="checkbox" id="showInfo" checked> Nome e contadores no vídeo</label>
-        <label>Título no vídeo (apague para esconder)<input type="text" id="title" value="Astro Cat Lab" maxlength="50"></label>
-        <label class="file">Escolher logo do canal<input type="file" id="logo" accept="image/*"></label>
+        <h2 data-i18n="gBrand">Marca do canal</h2>
+        <label class="check"><input type="checkbox" id="showInfo" checked> <span data-i18n="showInfo">Nome e contadores no vídeo</span></label>
+        <label><span data-i18n="titleField">Título no vídeo (apague para esconder)</span><input type="text" id="title" value="Astro Cat Lab" maxlength="50"></label>
+        <label class="file"><span data-i18n="pickLogo">Escolher logo do canal</span><input type="file" id="logo" accept="image/*"></label>
       </section>
     </div>
   </fieldset>
 </aside>
 </div>
 <script src="js/util.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/algorithms.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/render.js"></script>
